@@ -28,12 +28,8 @@ public sealed class FacilityExceptionHandler : IExceptionHandler
 	public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
 	{
 		var pathPrefixes = m_pathPrefixes ?? FacilityAspNetCoreUtility.GetPathPrefixesFromRootPath(httpContext.RequestServices.GetService<ServiceHttpHandlerSettings>()?.RootPath);
-		if (pathPrefixes is not null)
-		{
-			var requestPath = httpContext.Request.PathBase.Add(httpContext.Request.Path);
-			if (!pathPrefixes.Any(x => requestPath.StartsWithSegments(x, StringComparison.OrdinalIgnoreCase)))
-				return false;
-		}
+		if (pathPrefixes is not null && !FacilityAspNetCoreUtility.MatchesAnyPathPrefix(httpContext.Request, pathPrefixes))
+			return false;
 
 		var error = m_includeErrorDetails ? ServiceErrorUtility.CreateInternalErrorForException(exception) : ServiceErrors.CreateInternalError();
 		m_logger.LogError(exception, $"Unhandled exception {exception.GetType().FullName}: {exception.Message}");

@@ -70,14 +70,10 @@ public static class FacilityAspNetCoreExtensions
 			{
 				var effectivePrefixes = pathPrefixes ?? FacilityAspNetCoreUtility.GetPathPrefixesFromRootPath(
 					context.RequestServices.GetService<ServiceHttpHandlerSettings>()?.RootPath);
-				if (effectivePrefixes is not null)
+				if (effectivePrefixes is not null && !FacilityAspNetCoreUtility.MatchesAnyPathPrefix(context.Request, effectivePrefixes))
 				{
-					var requestPath = context.Request.PathBase.Add(context.Request.Path);
-					if (!effectivePrefixes.Any(x => requestPath.StartsWithSegments(x, StringComparison.OrdinalIgnoreCase)))
-					{
-						// not handled; let the default behavior run
-						return;
-					}
+					// not handled; let the default behavior run
+					return;
 				}
 
 				var cancellationToken = context.RequestAborted;

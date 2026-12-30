@@ -101,4 +101,14 @@ public sealed class FacilityAspNetCoreUtility
 		rootPath = rootPath?.TrimEnd('/');
 		return string.IsNullOrEmpty(rootPath) ? null : [rootPath];
 	}
+
+	internal static bool MatchesAnyPathPrefix(HttpRequest httpRequest, IReadOnlyList<string> pathPrefixes)
+	{
+		// UsePathBase moves the start of the path to PathBase, so a prefix can match with or without it
+		var path = httpRequest.Path;
+		var fullPath = httpRequest.PathBase.Add(path);
+		return pathPrefixes.Any(x =>
+			path.StartsWithSegments(x, StringComparison.OrdinalIgnoreCase) ||
+			fullPath.StartsWithSegments(x, StringComparison.OrdinalIgnoreCase));
+	}
 }
