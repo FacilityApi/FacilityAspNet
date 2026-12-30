@@ -30,7 +30,7 @@ public sealed class FacilityExceptionHandler : IExceptionHandler
 		var pathPrefixes = m_pathPrefixes ?? FacilityAspNetCoreUtility.GetPathPrefixesFromRootPath(httpContext.RequestServices.GetService<ServiceHttpHandlerSettings>()?.RootPath);
 		if (pathPrefixes is not null)
 		{
-			var requestPath = httpContext.Request.Path;
+			var requestPath = httpContext.Request.PathBase.Add(httpContext.Request.Path);
 			if (!pathPrefixes.Any(x => requestPath.StartsWithSegments(x, StringComparison.OrdinalIgnoreCase)))
 				return false;
 		}

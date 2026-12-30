@@ -72,7 +72,7 @@ public static class FacilityAspNetCoreExtensions
 					context.RequestServices.GetService<ServiceHttpHandlerSettings>()?.RootPath);
 				if (effectivePrefixes is not null)
 				{
-					var requestPath = context.Request.Path;
+					var requestPath = context.Request.PathBase.Add(context.Request.Path);
 					if (!effectivePrefixes.Any(x => requestPath.StartsWithSegments(x, StringComparison.OrdinalIgnoreCase)))
 					{
 						// not handled; let the default behavior run
