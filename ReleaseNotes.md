@@ -1,5 +1,9 @@
 # Release Notes
 
+## 3.13.6
+
+* Fix `AddFacilityExceptionHandler` and `UseFacilityExceptionHandler` when `UsePathBase` is used with the root path of the service.
+
 ## 3.13.5
 
 * Update dependencies.
